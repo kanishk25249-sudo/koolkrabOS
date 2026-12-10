@@ -14,4 +14,6 @@ uint64_t bundle_slot2(bit_bundle b);
 
 bit_bundle bundle_from_bytes(const uint8_t *p);
 
+void bundle_print(bit_bundle b);
+
 #endif
