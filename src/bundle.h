@@ -12,4 +12,6 @@ uint64_t bundle_slot0(bit_bundle b);
 uint64_t bundle_slot1(bit_bundle b);
 uint64_t bundle_slot2(bit_bundle b);
 
+bit_bundle bundle_from_bytes(const uint8_t *p);
+
 #endif

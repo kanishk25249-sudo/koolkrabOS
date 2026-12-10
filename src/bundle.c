@@ -29,3 +29,15 @@ uint64_t bundle_slot2(bit_bundle b){
     uint64_t slot2 = extract(b.hi, 23 , 41);
     return slot2;
 }
+
+static uint64_t load_le64(const uint8_t *p) {
+    uint64_t num = (uint64_t)p[0] | (uint64_t)p[1] << 8 | (uint64_t)p[2] << 16 | (uint64_t)p[3] << 24 | (uint64_t)p[4] << 32 | (uint64_t)p[5] << 40 | (uint64_t)p[6] << 48 | (uint64_t)p[7] << 56;
+    return num;
+}
+
+bit_bundle bundle_from_bytes(const uint8_t *p) {
+    bit_bundle b;
+    b.lo = load_le64(p);
+    b.hi = load_le64(p + 8);
+    return b;
+}
