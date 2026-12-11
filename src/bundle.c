@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "bundle.h"
+#include "bits.h"
 
 static const char* units[32] = {
     "MII", "MII", "MII", "MII", "MLX", "MLX", "???", "???", "MMI", "MMI", "MMI", "MMI", "MFI", "MFI", "MMF", "MMF", "MIB", "MIB", "MBB", "MBB", "???", "???",
@@ -11,13 +12,6 @@ static const uint8_t stops[32] = {
     0, 4, 2, 6, 0, 4, 0, 0, 0, 4, 1, 5, 0, 4, 0, 4,
     0, 4, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 0
 };
-
-static uint64_t extract(uint64_t x, int st, int amt) {
-    x = x >> st;
-    uint64_t mask = (1ULL << amt) - 1;
-    x = x & mask;
-    return x;
-}
 
 uint64_t bundle_template(bit_bundle b) {
     uint64_t template = extract(b.lo, 0, 5);
@@ -65,4 +59,9 @@ void bundle_print(bit_bundle b) {
     printf("slot 1 : %011llx\n", (unsigned long long)bundle_slot1(b));
     printf("slot 2 : %011llx\n", (unsigned long long)bundle_slot2(b));
     printf("units  : %s\n", units[bundle_template(b)]);
+}
+
+uint64_t slot_opcode(uint64_t slot) {
+    uint64_t k = extract(slot, 37, 4);
+    return k;
 }

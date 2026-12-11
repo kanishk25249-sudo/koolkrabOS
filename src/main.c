@@ -43,5 +43,9 @@ int main() {
     show(t3);
     show(t4);
     show(t5);
+
+    printf("%llu\n", (unsigned long long)slot_opcode(1ULL << 37));  // expect 1
+    printf("%llu\n", (unsigned long long)slot_opcode(1ULL << 40));  // expect 8
+    printf("%llu\n", (unsigned long long)slot_opcode(1ULL << 36));  // expect 0
     return 0;
 }
