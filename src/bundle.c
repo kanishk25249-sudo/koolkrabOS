@@ -7,6 +7,11 @@ static const char* units[32] = {
     "BBB", "BBB", "MMB", "MMB", "???", "???", "MFB", "MFB", "???", "???"
 };
 
+static const uint8_t stops[32] = {
+    0, 4, 2, 6, 0, 4, 0, 0, 0, 4, 1, 5, 0, 4, 0, 4,
+    0, 4, 0, 4, 0, 0, 0, 4, 0, 4, 0, 0, 0, 4, 0, 0
+};
+
 static uint64_t extract(uint64_t x, int st, int amt) {
     x = x >> st;
     uint64_t mask = (1ULL << amt) - 1;
@@ -46,6 +51,12 @@ bit_bundle bundle_from_bytes(const uint8_t *p) {
     b.lo = load_le64(p);
     b.hi = load_le64(p + 8);
     return b;
+}
+
+int bundle_stops(bit_bundle b, int slot_num) {
+    uint64_t temp = bundle_template(b);
+    int stop_pt = stops[temp];
+    return (stop_pt >> slot_num) & 1;
 }
 
 void bundle_print(bit_bundle b) {
