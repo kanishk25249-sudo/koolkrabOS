@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stdio.h>
 #include "bundle.h"
+#include "decode.h"
 
 // 1. All zeros: template 0 (MII), no stops, all slots 0
 uint8_t t1[16] = {0};
@@ -49,6 +50,15 @@ int main() {
     printf("%llu\n", (unsigned long long)slot_opcode(1ULL << 36));  // expect 0
 
     printf("%c %c %c\n", bundle_bit_req(b, 0), bundle_bit_req(b, 1), bundle_bit_req(b, 2));
+
+    printf("%llu\n", (unsigned long long)slot_qp(0x3F));
+    printf("%llu\n", (unsigned long long)slot_qp(0x40));
+
+    uint64_t s = 0x406081;
+    printf("%llu\n", (unsigned long long)slot_qp(s));
+    printf("%llu\n", (unsigned long long)slot_r1(s));
+    printf("%llu\n", (unsigned long long)slot_r2(s));
+    printf("%llu\n", (unsigned long long)slot_r3(s));
 
     return 0;
 }
