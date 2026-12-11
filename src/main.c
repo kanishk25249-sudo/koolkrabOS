@@ -60,5 +60,11 @@ int main() {
     printf("%llu\n", (unsigned long long)slot_r2(s));
     printf("%llu\n", (unsigned long long)slot_r3(s));
 
+    s = 0x18000000ULL;
+
+    printf("%llu\n", (unsigned long long)slot_x2a(s));
+    printf("%llu\n", (unsigned long long)slot_ve(s));
+    printf("%llu\n", (unsigned long long)slot_x4(s));
+    printf("%llu\n", (unsigned long long)slot_x2b(s));
     return 0;
 }
