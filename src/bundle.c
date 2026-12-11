@@ -61,6 +61,13 @@ void bundle_print(bit_bundle b) {
     printf("units  : %s\n", units[bundle_template(b)]);
 }
 
+char bundle_bit_req(bit_bundle b, int slot) {
+    uint64_t temp = bundle_template(b);
+    const char* units_ele = units[temp];
+    char ret = units_ele[slot];
+    return ret;
+}
+
 uint64_t slot_opcode(uint64_t slot) {
     uint64_t k = extract(slot, 37, 4);
     return k;

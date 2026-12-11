@@ -47,5 +47,8 @@ int main() {
     printf("%llu\n", (unsigned long long)slot_opcode(1ULL << 37));  // expect 1
     printf("%llu\n", (unsigned long long)slot_opcode(1ULL << 40));  // expect 8
     printf("%llu\n", (unsigned long long)slot_opcode(1ULL << 36));  // expect 0
+
+    printf("%c %c %c\n", bundle_bit_req(b, 0), bundle_bit_req(b, 1), bundle_bit_req(b, 2));
+
     return 0;
 }

@@ -17,6 +17,8 @@ int bundle_stops(bit_bundle b, int slot);
 
 uint64_t slot_opcode(uint64_t slot);
 
+char bundle_bit_req(bit_bundle b, int slot);
+
 void bundle_print(bit_bundle b);
 
 #endif
