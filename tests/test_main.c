@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include "../src/bundle.h"
 #include "../src/decode.h"
+#include <assert.h>
 
 // 1. All zeros: template 0 (MII), no stops, all slots 0
 uint8_t t1[16] = {0};
@@ -66,5 +67,10 @@ int main(void) {
     printf("%llu\n", (unsigned long long)slot_ve(s));
     printf("%llu\n", (unsigned long long)slot_x4(s));
     printf("%llu\n", (unsigned long long)slot_x2b(s));
+
+    assert(is_add(0x10000406081ULL) == 1);              // a real add
+    assert(is_add(0x10000406081ULL | (1ULL << 29)) == 0); // x4 = 1, so not add
+    assert(is_add(0x406081ULL) == 0);                   // opcode 0, not add
+
     return 0;
 }

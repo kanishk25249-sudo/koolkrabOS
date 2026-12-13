@@ -36,3 +36,10 @@ uint64_t slot_x4(uint64_t slot) {
 uint64_t slot_x2b(uint64_t slot) {
     return extract(slot, 27, 2);
 }
+
+int is_add(uint64_t slot) {
+    if (slot_opcode(slot) == 8 && slot_x2a(slot) == 0 && slot_ve(slot) == 0 && slot_x4(slot) == 0 && slot_x2b(slot) == 0) {
+        return 1;
+    }
+    return 0;
+}
