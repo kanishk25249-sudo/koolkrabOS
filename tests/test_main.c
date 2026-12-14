@@ -4,6 +4,7 @@
 #include "../src/decode.h"
 #include <assert.h>
 #include "../src/cpu.h"
+#include "../src/exec.h"
 
 // 1. All zeros: template 0 (MII), no stops, all slots 0
 uint8_t t1[16] = {0};
@@ -56,18 +57,18 @@ int main(void) {
     printf("%llu\n", (unsigned long long)slot_qp(0x3F));
     printf("%llu\n", (unsigned long long)slot_qp(0x40));
 
-    uint64_t s = 0x406081;
-    printf("%llu\n", (unsigned long long)slot_qp(s));
-    printf("%llu\n", (unsigned long long)slot_r1(s));
-    printf("%llu\n", (unsigned long long)slot_r2(s));
-    printf("%llu\n", (unsigned long long)slot_r3(s));
+    uint64_t o = 0x406081;
+    printf("%llu\n", (unsigned long long)slot_qp(o));
+    printf("%llu\n", (unsigned long long)slot_r1(o));
+    printf("%llu\n", (unsigned long long)slot_r2(o));
+    printf("%llu\n", (unsigned long long)slot_r3(o));
 
-    s = 0x18000000ULL;
+    o = 0x18000000ULL;
 
-    printf("%llu\n", (unsigned long long)slot_x2a(s));
-    printf("%llu\n", (unsigned long long)slot_ve(s));
-    printf("%llu\n", (unsigned long long)slot_x4(s));
-    printf("%llu\n", (unsigned long long)slot_x2b(s));
+    printf("%llu\n", (unsigned long long)slot_x2a(o));
+    printf("%llu\n", (unsigned long long)slot_ve(o));
+    printf("%llu\n", (unsigned long long)slot_x4(o));
+    printf("%llu\n", (unsigned long long)slot_x2b(o));
 
     assert(is_add(0x10000406081ULL) == 1);              // a real add
     assert(is_add(0x10000406081ULL | (1ULL << 29)) == 0); // x4 = 1, so not add
@@ -79,6 +80,15 @@ int main(void) {
     assert(cpu_read_gr(&c, 5) == 42);
     assert(cpu_write_gr(&c, 0, 99) == -1);
     assert(cpu_read_gr(&c, 0) == 0);
+
+    cpu_init(&c);
+    cpu_write_gr(&c, 2, 10);
+    cpu_write_gr(&c, 3, 20);
+    uint64_t s = (8ULL << 37) | (1ULL << 6) | (2ULL << 13) | (3ULL << 20);
+    int rc = exec_add(&c, s);
+    assert(rc == 0);
+    assert(cpu_read_gr(&c, 1) == 30);
+    printf("exec_add ok\n");
 
     return 0;
 }
