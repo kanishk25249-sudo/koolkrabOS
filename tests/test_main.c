@@ -3,6 +3,7 @@
 #include "../src/bundle.h"
 #include "../src/decode.h"
 #include <assert.h>
+#include "../src/cpu.h"
 
 // 1. All zeros: template 0 (MII), no stops, all slots 0
 uint8_t t1[16] = {0};
@@ -71,6 +72,13 @@ int main(void) {
     assert(is_add(0x10000406081ULL) == 1);              // a real add
     assert(is_add(0x10000406081ULL | (1ULL << 29)) == 0); // x4 = 1, so not add
     assert(is_add(0x406081ULL) == 0);                   // opcode 0, not add
+
+    cpu_regs_state c;
+    cpu_init(&c);
+    assert(cpu_write_gr(&c, 5, 42) == 0);
+    assert(cpu_read_gr(&c, 5) == 42);
+    assert(cpu_write_gr(&c, 0, 99) == -1);
+    assert(cpu_read_gr(&c, 0) == 0);
 
     return 0;
 }
