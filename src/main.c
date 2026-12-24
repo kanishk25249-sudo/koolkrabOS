@@ -1,6 +1,6 @@
 #include <stdio.h>
 
 int main() {
-    printf("PROMETHEUS\n");
+    printf("koolkrabOS\n");
     return 0;
 }

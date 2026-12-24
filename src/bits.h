@@ -9,4 +9,10 @@ static inline uint64_t extract(uint64_t x, int st, int amt) {
     return x;
 }
 
+static inline uint64_t sign_extend(uint64_t x, int current_len) {
+    int64_t num = x << (64 - current_len);
+    uint64_t res = num >> (64 - current_len);
+    return res;
+}
+
 #endif
