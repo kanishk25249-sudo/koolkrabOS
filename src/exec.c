@@ -4844,3 +4844,426 @@ int exec_mov_from_cpuid(cpu_regs_state *c, uint64_t slot) {
     cpu_write_nat(c, r1, 0);
     return 0;
 }
+
+int exec_br_cond(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t offset = slot_imm21b(slot) << 4;
+    uint64_t target = (c->ip + offset) & ~(uint64_t)0xf;
+    c->ip = target;
+    return 2;
+}
+
+int exec_br_cloop(cpu_regs_state *c, uint64_t slot) {
+    uint64_t lc = cpu_read_ar(c, 65);
+    if (lc == 0) {
+        return 0;
+    }
+
+    uint64_t offset = slot_imm21b(slot) << 4;
+    uint64_t target = (c->ip + offset) & ~(uint64_t)0xf;
+    cpu_write_ar(c, 65, lc - 1);
+    c->ip = target;
+    return 2;
+}
+
+int exec_br_cond_ind(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t b2 = slot_b2(slot);
+    uint64_t target = cpu_read_br(c, (int)b2);
+    c->ip = target & ~(uint64_t)0xf;
+    return 2;
+}
+
+int exec_br_ia(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 3;
+}
+
+int exec_brp(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 0;
+}
+
+int exec_break_b(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    return 1;
+}
+
+int exec_nop_b(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 0;
+}
+
+int exec_hint_b(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 0;
+}
+
+int exec_br_ctop(cpu_regs_state *c, uint64_t slot) {
+    uint64_t lc = cpu_read_ar(c, 65);
+    uint64_t ec = cpu_read_ar(c, 66);
+    uint64_t target = (c->ip + (slot_imm21b(slot) << 4)) & ~(uint64_t)0xF;
+    int taken = 0;
+    if (lc != 0 || ec > 1) {
+        taken = 1;
+    }
+
+    if (lc != 0) {
+        cpu_write_ar(c, 65, lc - 1);
+        cpu_write_pr(c, 63, 1);
+        cpu_rotate_regs(c);
+    }
+    else if (ec != 0) {
+        cpu_write_ar(c, 66, ec - 1);
+        cpu_write_pr(c, 63, 0);
+        cpu_rotate_regs(c);
+    }
+    else {
+        cpu_write_pr(c, 63, 0);
+    }
+
+    if (taken == 1) {
+        c->ip = target;
+        return 2;
+    }
+    return 0;
+}
+
+int exec_br_cexit(cpu_regs_state *c, uint64_t slot) {
+    uint64_t lc = cpu_read_ar(c, 65);
+    uint64_t ec = cpu_read_ar(c, 66);
+    uint64_t target = (c->ip + (slot_imm21b(slot) << 4)) & ~(uint64_t)0xF;
+    int taken = 1;
+    if (lc != 0 || ec > 1) {
+        taken = 0;
+    }
+
+    if (lc != 0) {
+        cpu_write_ar(c, 65, lc - 1);
+        cpu_write_pr(c, 63, 1);
+        cpu_rotate_regs(c);
+    }
+    else if (ec != 0) {
+        cpu_write_ar(c, 66, ec - 1);
+        cpu_write_pr(c, 63, 0);
+        cpu_rotate_regs(c);
+    }
+    else {
+        cpu_write_pr(c, 63, 0);
+    }
+
+    if (taken == 1) {
+        c->ip = target;
+        return 2;
+    }
+    return 0;
+}
+
+int exec_br_wtop(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    uint64_t ec = cpu_read_ar(c, 66);
+    uint64_t target = (c->ip + (slot_imm21b(slot) << 4)) & ~(uint64_t)0xF;
+    int taken = 0;
+    if (p != 0 || ec > 1) {
+        taken = 1;
+    }
+
+    if (p != 0) {
+        cpu_write_pr(c, 63, 0);
+        cpu_rotate_regs(c);
+    }
+    else if (ec != 0) {
+        cpu_write_ar(c, 66, ec - 1);
+        cpu_write_pr(c, 63, 0);
+        cpu_rotate_regs(c);
+    }
+    else {
+        cpu_write_pr(c, 63, 0);
+    }
+
+    if (taken == 1) {
+        c->ip = target;
+        return 2;
+    }
+    return 0;
+}
+
+int exec_br_wexit(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    uint64_t ec = cpu_read_ar(c, 66);
+    uint64_t target = (c->ip + (slot_imm21b(slot) << 4)) & ~(uint64_t)0xF;
+    int taken = 1;
+    if (p != 0 || ec > 1) {
+        taken = 0;
+    }
+
+    if (p != 0) {
+        cpu_write_pr(c, 63, 0);
+        cpu_rotate_regs(c);
+    }
+    else if (ec != 0) {
+        cpu_write_ar(c, 66, ec - 1);
+        cpu_write_pr(c, 63, 0);
+        cpu_rotate_regs(c);
+    }
+    else {
+        cpu_write_pr(c, 63, 0);
+    }
+
+    if (taken == 1) {
+        c->ip = target;
+        return 2;
+    }
+    return 0;
+}
+
+int exec_br_call(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t b1 = slot_b1(slot);
+    uint64_t target = (c->ip + (slot_imm21b(slot) << 4)) & ~(uint64_t)0xf;
+    if (cpu_call_frame(c) != 0) {
+        return 3;
+    }
+    cpu_write_br(c, (int)b1, c->ip + 16);
+    c->ip = target;
+    return 2;
+}
+
+int exec_br_call_ind(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t b1 = slot_b1(slot);
+    uint64_t b2 = slot_b2(slot);
+    uint64_t target = cpu_read_br(c, (int)b2) & ~(uint64_t)0xf;
+    if (cpu_call_frame(c) != 0) {
+        return 3;
+    }
+    cpu_write_br(c, (int)b1, c->ip + 16);
+    c->ip = target;
+    return 2;
+}
+
+int exec_br_ret(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t b2 = slot_b2(slot);
+    uint64_t target = cpu_read_br(c, (int)b2) & ~(uint64_t)0xf;
+    cpu_ret_frame(c);
+    c->ip = target;
+    return 2;
+}
+
+int exec_clrrrb(cpu_regs_state *c, uint64_t slot) {
+    (void)slot;
+    c->cfm_rrb_gr = 0;
+    c->cfm_rrb_fr = 0;
+    c->cfm_rrb_pr = 0;
+    return 0;
+}
+
+int exec_clrrrb_pr(cpu_regs_state *c, uint64_t slot) {
+    (void)slot;
+    c->cfm_rrb_pr = 0;
+    return 0;
+}
+
+int exec_cover(cpu_regs_state *c, uint64_t slot) {
+    (void)slot;
+    if (c->bof + c->cfm_sof > 8000) {
+        return 3;
+    }
+
+    if (extract(c->psr, 13, 1) == 0) {
+        uint64_t cfm = c->cfm_sof | (c->cfm_sol << 7) | (c->cfm_sor << 14);
+        cfm |= (c->cfm_rrb_gr << 18) | (c->cfm_rrb_fr << 25) | (c->cfm_rrb_pr << 32);
+        c->cr[23] = cfm | (1ULL << 63);
+    }
+    c->bof += c->cfm_sof;
+    c->cfm_sof = 0;
+    c->cfm_sol = 0;
+    c->cfm_sor = 0;
+    c->cfm_rrb_gr = 0;
+    c->cfm_rrb_fr = 0;
+    c->cfm_rrb_pr = 0;
+    return 0;
+}
+
+int exec_bsw0(cpu_regs_state *c, uint64_t slot) {
+    (void)slot;
+    if (extract(c->psr, 32, 2) != 0) {
+        return 3;
+    }
+
+    cpu_switch_bank(c, 0);
+    return 0;
+}
+
+int exec_bsw1(cpu_regs_state *c, uint64_t slot) {
+    (void)slot;
+    if (extract(c->psr, 32, 2) != 0) {
+        return 3;
+    }
+
+    cpu_switch_bank(c, 1);
+    return 0;
+}
+
+int exec_rfi(cpu_regs_state *c, uint64_t slot) {
+    (void)slot;
+    uint64_t ipsr = c->cr[16];
+    if (extract(c->psr, 32, 2) != 0 || extract(ipsr, 34, 1) == 1) {
+        return 3;
+    }
+
+    uint64_t target = c->cr[19] & ~(uint64_t)0xf;
+    uint64_t ifs = c->cr[23];
+    cpu_switch_bank(c, extract(ipsr, 44, 1));
+    c->psr = ipsr;
+    if (extract(ifs, 63, 1) == 1) {
+        uint64_t sof = extract(ifs, 0, 7);
+        if (sof > c->bof) {
+            c->cfm_sof = 0;
+            c->cfm_sol = 0;
+            c->cfm_sor = 0;
+            c->cfm_rrb_gr = 0;
+            c->cfm_rrb_fr = 0;
+            c->cfm_rrb_pr = 0;
+        } else {
+            c->bof -= sof;
+            c->cfm_sof = sof;
+            c->cfm_sol = extract(ifs, 7, 7);
+            c->cfm_sor = extract(ifs, 14, 4);
+            c->cfm_rrb_gr = extract(ifs, 18, 7);
+            c->cfm_rrb_fr = extract(ifs, 25, 7);
+            c->cfm_rrb_pr = extract(ifs, 32, 6);
+        }
+    }
+    c->ip = target;
+    return 2;
+}
+
+int exec_epc(cpu_regs_state *c, uint64_t slot) {
+    (void)slot;
+    uint64_t ppl = extract(c->ar[64], 62, 2);
+    uint64_t cpl = extract(c->psr, 32, 2);
+    if (ppl < cpl || extract(c->psr, 36, 1) == 1) {
+        return 3;
+    }
+
+    c->psr = c->psr & ~(3ULL << 32);
+    return 0;
+}
+
+int exec_vmsw0(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 3;
+}
+
+int exec_vmsw1(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 3;
+}
+
+int exec_movl(cpu_regs_state *c, uint64_t lslot, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t r1 = slot_r1(slot);
+    uint64_t imm = slot_imm64(lslot, slot);
+    if (cpu_write_gr(c, r1, imm) != 0) {
+        return -1;
+    }
+    cpu_write_nat(c, r1, 0);
+    return 0;
+}
+
+int exec_brl_cond(cpu_regs_state *c, uint64_t lslot, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t offset = slot_imm60(lslot, slot) << 4;
+    c->ip = (c->ip + offset) & ~(uint64_t)0xf;
+    return 2;
+}
+
+int exec_brl_call(cpu_regs_state *c, uint64_t lslot, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    uint64_t b1 = slot_b1(slot);
+    uint64_t offset = slot_imm60(lslot, slot) << 4;
+    uint64_t target = (c->ip + offset) & ~(uint64_t)0xf;
+    if (cpu_call_frame(c) != 0) {
+        return 3;
+    }
+    cpu_write_br(c, (int)b1, c->ip + 16);
+    c->ip = target;
+    return 2;
+}
+
+int exec_break_x(cpu_regs_state *c, uint64_t slot) {
+    uint64_t qp = slot_qp(slot);
+    int p = cpu_read_pr(c, (int)qp);
+    if (p == 0) {
+        return 0;
+    }
+
+    return 1;
+}
+
+int exec_nop_x(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 0;
+}
+
+int exec_hint_x(cpu_regs_state *c, uint64_t slot) {
+    (void)c;
+    (void)slot;
+    return 0;
+}

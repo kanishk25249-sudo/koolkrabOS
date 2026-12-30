@@ -254,6 +254,13 @@ uint64_t slot_imm24(uint64_t slot) {
     return (i << 23) | (i2d << 21) | imm21a;
 }
 
+uint64_t slot_imm21b(uint64_t slot) {
+    uint64_t imm20b = extract(slot, 13, 20);
+    uint64_t s = extract(slot, 36, 1);
+    uint64_t imm21 = (s << 20) | imm20b;
+    return sign_extend(imm21, 21);
+}
+
 int is_add(uint64_t slot) {
     if (slot_opcode(slot) == 8 && slot_x2a(slot) == 0 && slot_ve(slot) == 0 && slot_x4(slot) == 0 && slot_x2b(slot) == 0) {
         return 1;
@@ -1693,4 +1700,244 @@ int is_mov_from_cpuid(uint64_t slot) {
         return 1;
     }
     return 0;
+}
+
+int is_br_cond(uint64_t slot) {
+    if (slot_opcode(slot) == 4 && extract(slot, 6, 3) == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_cloop(uint64_t slot) {
+    if (slot_opcode(slot) == 4 && extract(slot, 6, 3) == 5) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_wexit(uint64_t slot) {
+    if (slot_opcode(slot) == 4 && extract(slot, 6, 3) == 2) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_wtop(uint64_t slot) {
+    if (slot_opcode(slot) == 4 && extract(slot, 6, 3) == 3) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_cexit(uint64_t slot) {
+    if (slot_opcode(slot) == 4 && extract(slot, 6, 3) == 6) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_ctop(uint64_t slot) {
+    if (slot_opcode(slot) == 4 && extract(slot, 6, 3) == 7) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_call(uint64_t slot) {
+    if (slot_opcode(slot) == 5) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_cond_ind(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x20 && extract(slot, 6, 3) == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_ia(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x20 && extract(slot, 6, 3) == 1) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_ret(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x21 && extract(slot, 6, 3) == 4) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_br_call_ind(uint64_t slot) {
+    if (slot_opcode(slot) == 1) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_brp(uint64_t slot) {
+    if (slot_opcode(slot) == 7) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_brp_ind(uint64_t slot) {
+    if (slot_opcode(slot) == 2 && extract(slot, 27, 6) == 0x10) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_brp_ret(uint64_t slot) {
+    if (slot_opcode(slot) == 2 && extract(slot, 27, 6) == 0x11) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_cover(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x02) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_clrrrb(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x04) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_clrrrb_pr(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x05) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_rfi(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x08) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_bsw0(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x0C) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_bsw1(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x0D) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_epc(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x10) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_vmsw0(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x18) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_vmsw1(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x19) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_break_b(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 27, 6) == 0x00) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_nop_b(uint64_t slot) {
+    if (slot_opcode(slot) == 2 && extract(slot, 27, 6) == 0x00) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_hint_b(uint64_t slot) {
+    if (slot_opcode(slot) == 2 && extract(slot, 27, 6) == 0x01) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_movl(uint64_t slot) {
+    if (slot_opcode(slot) == 6 && extract(slot, 20, 1) == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_brl_cond(uint64_t slot) {
+    if (slot_opcode(slot) == 0xC && extract(slot, 6, 3) == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_brl_call(uint64_t slot) {
+    if (slot_opcode(slot) == 0xD) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_break_x(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 33, 3) == 0 && extract(slot, 27, 6) == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_nop_x(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 33, 3) == 0 && extract(slot, 27, 6) == 1 && extract(slot, 26, 1) == 0) {
+        return 1;
+    }
+    return 0;
+}
+
+int is_hint_x(uint64_t slot) {
+    if (slot_opcode(slot) == 0 && extract(slot, 33, 3) == 0 && extract(slot, 27, 6) == 1 && extract(slot, 26, 1) == 1) {
+        return 1;
+    }
+    return 0;
+}
+
+uint64_t slot_imm64(uint64_t lslot, uint64_t slot) {
+    uint64_t i = extract(slot, 36, 1);
+    uint64_t imm9d = extract(slot, 27, 9);
+    uint64_t imm5c = extract(slot, 22, 5);
+    uint64_t ic = extract(slot, 21, 1);
+    uint64_t imm7b = extract(slot, 13, 7);
+    return (i << 63) | (lslot << 22) | (ic << 21) | (imm5c << 16) | (imm9d << 7) | imm7b;
+}
+
+uint64_t slot_imm60(uint64_t lslot, uint64_t slot) {
+    uint64_t i = extract(slot, 36, 1);
+    uint64_t imm39 = extract(lslot, 2, 39);
+    uint64_t imm20b = extract(slot, 13, 20);
+    return (i << 59) | (imm39 << 20) | imm20b;
 }

@@ -2420,6 +2420,936 @@ int main() {
     m.psr = 1ULL << 46;
     assert(exec_mov_from_cpuid(&m, s) == 3);
 
+    cpu_regs_state t;
+    uint8_t tbuf[64];
+    koolkrab_mem tm = { tbuf, 64 };
+    (void)tm;
+    assert(is_cmp4_ge_and(0x19638300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_ge_and(&t, 0x19638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_ge_and(&t, 0x19638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_ge_and(&t, 0x19638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp4_ge_or(0x1b638300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_ge_or(&t, 0x1b638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_ge_or(&t, 0x1b638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_ge_or(&t, 0x1b638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp4_ge_or_andcm(0x1d638300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_ge_or_andcm(&t, 0x1d638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_ge_or_andcm(&t, 0x1d638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_ge_or_andcm(&t, 0x1d638300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp4_gt_or(0x1b438300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_gt_or(&t, 0x1b438300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_gt_or(&t, 0x1b438300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_gt_or(&t, 0x1b438300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp4_gt_or_andcm(0x1d438300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_gt_or_andcm(&t, 0x1d438300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_gt_or_andcm(&t, 0x1d438300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_gt_or_andcm(&t, 0x1d438300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp4_le_and(0x19438301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_le_and(&t, 0x19438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_le_and(&t, 0x19438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_le_and(&t, 0x19438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp4_le_or(0x1b438301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_le_or(&t, 0x1b438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_le_or(&t, 0x1b438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_le_or(&t, 0x1b438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp4_le_or_andcm(0x1d438301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_le_or_andcm(&t, 0x1d438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_le_or_andcm(&t, 0x1d438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_le_or_andcm(&t, 0x1d438301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp4_lt_and(0x19638301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_lt_and(&t, 0x19638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_lt_and(&t, 0x19638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_lt_and(&t, 0x19638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp4_lt_or(0x1b638301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_lt_or(&t, 0x1b638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_lt_or(&t, 0x1b638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp4_lt_or(&t, 0x1b638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp4_lt_or_andcm(0x1d638301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000005ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_lt_or_andcm(&t, 0x1d638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xffffffffULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_lt_or_andcm(&t, 0x1d638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x100000000ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp4_lt_or_andcm(&t, 0x1d638301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp_ge_and(0x19238300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_ge_and(&t, 0x19238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_ge_and(&t, 0x19238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_ge_and(&t, 0x19238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp_ge_or(0x1b238300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_ge_or(&t, 0x1b238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_ge_or(&t, 0x1b238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_ge_or(&t, 0x1b238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp_ge_or_andcm(0x1d238300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_ge_or_andcm(&t, 0x1d238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_ge_or_andcm(&t, 0x1d238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_ge_or_andcm(&t, 0x1d238300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp_gt_or_andcm(0x1d038300180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_gt_or_andcm(&t, 0x1d038300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_gt_or_andcm(&t, 0x1d038300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_gt_or_andcm(&t, 0x1d038300180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp_le_and(0x19038301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_le_and(&t, 0x19038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_le_and(&t, 0x19038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_le_and(&t, 0x19038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp_le_or(0x1b038301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_le_or(&t, 0x1b038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_le_or(&t, 0x1b038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_le_or(&t, 0x1b038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_cmp_le_or_andcm(0x1d038301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_le_or_andcm(&t, 0x1d038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_le_or_andcm(&t, 0x1d038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_le_or_andcm(&t, 0x1d038301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp_lt_and(0x19238301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_lt_and(&t, 0x19238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_lt_and(&t, 0x19238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 1);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_lt_and(&t, 0x19238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp_lt_or(0x1b238301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_lt_or(&t, 0x1b238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_lt_or(&t, 0x1b238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 0);
+    assert(exec_cmp_lt_or(&t, 0x1b238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 0);
+    assert(is_cmp_lt_or_andcm(0x1d238301180ULL) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x5ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_lt_or_andcm(&t, 0x1d238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 1);
+    assert(cpu_read_pr(&t, 7) == 0);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0xfffffffffffffffbULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_lt_or_andcm(&t, 0x1d238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+
+    cpu_init(&t);
+    cpu_write_gr(&t, 3, 0x0ULL);
+    cpu_write_pr(&t, 6, 0);
+    cpu_write_pr(&t, 7, 1);
+    assert(exec_cmp_lt_or_andcm(&t, 0x1d238301180ULL) == 0);
+    assert(cpu_read_pr(&t, 6) == 0);
+    assert(cpu_read_pr(&t, 7) == 1);
+    assert(is_ld_c_clr_acq_reg(0x9a80304040ULL) == 1);
+    assert(is_ld_c_clr_acq_imm(0xaa80310040ULL) == 1);
+    assert(is_br_cond(0x8000004005ULL) == 1);
+    assert(is_br_cloop(0x8000004140ULL) == 1);
+    assert(is_br_ctop(0x80000041c0ULL) == 1);
+    assert(is_br_cexit(0x8000004180ULL) == 1);
+    assert(is_br_wtop(0x80000040c5ULL) == 1);
+    assert(is_br_wexit(0x8000004085ULL) == 1);
+    assert(is_br_call(0xa000004045ULL) == 1);
+    assert(is_br_cond_ind(0x10000c005ULL) == 1);
+    assert(is_br_call_ind(0x210000c045ULL) == 1);
+    assert(is_br_ret(0x108002105ULL) == 1);
+    assert(is_br_ia(0x10000c040ULL) == 1);
+    assert(is_brp(0xe800004080ULL) == 1);
+    assert(is_brp_ind(0x408000c080ULL) == 1);
+    assert(is_brp_ret(0x4088000080ULL) == 1);
+    assert(is_break_b(0x145ULL) == 1);
+    assert(is_nop_b(0x4000000000ULL) == 1);
+    assert(is_cover(0x10000000ULL) == 1);
+    assert(is_clrrrb(0x20000000ULL) == 1);
+    assert(is_clrrrb_pr(0x28000000ULL) == 1);
+    assert(is_rfi(0x40000000ULL) == 1);
+    assert(is_bsw0(0x60000000ULL) == 1);
+    assert(is_bsw1(0x68000000ULL) == 1);
+    assert(is_epc(0x80000000ULL) == 1);
+    assert(is_vmsw0(0xc0000000ULL) == 1);
+    assert(is_vmsw1(0xc8000000ULL) == 1);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    assert(exec_br_cond(&t, 0x8000004005ULL) == 0);
+    assert(t.ip == 0x1000);
+    cpu_write_pr(&t, 5, 1);
+    assert(exec_br_cond(&t, 0x8000004005ULL) == 2);
+    assert(t.ip == 0x1020);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    assert(exec_br_cond(&t, 0x91ffffc000ULL) == 2);
+    assert(t.ip == 0xfe0);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 1);
+    assert(exec_br_cloop(&t, 0x8000004140ULL) == 2);
+    assert(t.ip == 0x1020);
+    assert(cpu_read_ar(&t, 65) == 0);
+    t.ip = 0x1000;
+    assert(exec_br_cloop(&t, 0x8000004140ULL) == 0);
+    assert(t.ip == 0x1000);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 2);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_ctop(&t, 0x80000041c0ULL) == 2);
+    assert(cpu_read_ar(&t, 65) == 1);
+    assert(cpu_read_ar(&t, 66) == 3);
+    assert(cpu_read_pr(&t, 16) == 1);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 0);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_ctop(&t, 0x80000041c0ULL) == 2);
+    assert(cpu_read_ar(&t, 65) == 0);
+    assert(cpu_read_ar(&t, 66) == 2);
+    assert(cpu_read_pr(&t, 16) == 0);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 0);
+    cpu_write_ar(&t, 66, 1);
+    assert(exec_br_ctop(&t, 0x80000041c0ULL) == 0);
+    assert(cpu_read_ar(&t, 65) == 0);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(cpu_read_pr(&t, 16) == 0);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 0);
+    cpu_write_ar(&t, 66, 0);
+    assert(exec_br_ctop(&t, 0x80000041c0ULL) == 0);
+    assert(cpu_read_ar(&t, 65) == 0);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(cpu_read_pr(&t, 16) == 0);
+    assert(t.cfm_rrb_pr == 0);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 2);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_cexit(&t, 0x8000004180ULL) == 0);
+    assert(cpu_read_ar(&t, 65) == 1);
+    assert(cpu_read_ar(&t, 66) == 3);
+    assert(cpu_read_pr(&t, 16) == 1);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 0);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_cexit(&t, 0x8000004180ULL) == 0);
+    assert(cpu_read_ar(&t, 65) == 0);
+    assert(cpu_read_ar(&t, 66) == 2);
+    assert(cpu_read_pr(&t, 16) == 0);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 0);
+    cpu_write_ar(&t, 66, 1);
+    assert(exec_br_cexit(&t, 0x8000004180ULL) == 2);
+    assert(cpu_read_ar(&t, 65) == 0);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(cpu_read_pr(&t, 16) == 0);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_ar(&t, 65, 0);
+    cpu_write_ar(&t, 66, 0);
+    assert(exec_br_cexit(&t, 0x8000004180ULL) == 2);
+    assert(cpu_read_ar(&t, 65) == 0);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(cpu_read_pr(&t, 16) == 0);
+    assert(t.cfm_rrb_pr == 0);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 1);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_wtop(&t, 0x80000040c5ULL) == 2);
+    assert(cpu_read_ar(&t, 66) == 3);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 0);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_wtop(&t, 0x80000040c5ULL) == 2);
+    assert(cpu_read_ar(&t, 66) == 2);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 0);
+    cpu_write_ar(&t, 66, 1);
+    assert(exec_br_wtop(&t, 0x80000040c5ULL) == 0);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 0);
+    cpu_write_ar(&t, 66, 0);
+    assert(exec_br_wtop(&t, 0x80000040c5ULL) == 0);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(t.cfm_rrb_pr == 0);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 1);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_wexit(&t, 0x8000004085ULL) == 0);
+    assert(cpu_read_ar(&t, 66) == 3);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 0);
+    cpu_write_ar(&t, 66, 3);
+    assert(exec_br_wexit(&t, 0x8000004085ULL) == 0);
+    assert(cpu_read_ar(&t, 66) == 2);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 0);
+    cpu_write_ar(&t, 66, 1);
+    assert(exec_br_wexit(&t, 0x8000004085ULL) == 2);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(t.cfm_rrb_pr == 47);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 0);
+    cpu_write_ar(&t, 66, 0);
+    assert(exec_br_wexit(&t, 0x8000004085ULL) == 2);
+    assert(cpu_read_ar(&t, 66) == 0);
+    assert(t.cfm_rrb_pr == 0);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 1);
+    cpu_write_br(&t, 6, 0x2008);
+    t.cfm_sof = 10;
+    t.cfm_sol = 6;
+    cpu_write_gr(&t, 38, 77);
+    cpu_write_ar(&t, 66, 5);
+    assert(exec_br_call(&t, 0xa000004045ULL) == 2);
+    assert(t.ip == 0x1020);
+    assert(cpu_read_br(&t, 1) == 0x1010);
+    assert(cpu_read_gr(&t, 32) == 77);
+    assert(t.bof == 6);
+    assert(t.cfm_sof == 4);
+    assert(t.cfm_sol == 0);
+    assert((cpu_read_ar(&t, 64) & 0x3FFF) == 778);
+    cpu_write_ar(&t, 66, 0);
+    assert(exec_br_ret(&t, 0x108002105ULL) == 2);
+    assert(t.ip == 0x1010);
+    assert(t.bof == 0);
+    assert(t.cfm_sof == 10);
+    assert(t.cfm_sol == 6);
+    assert(cpu_read_gr(&t, 38) == 77);
+    assert(cpu_read_ar(&t, 66) == 5);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 1);
+    cpu_write_br(&t, 6, 0x2008);
+    t.cfm_sof = 10;
+    t.cfm_sol = 6;
+    cpu_write_gr(&t, 38, 77);
+    cpu_write_ar(&t, 66, 5);
+    assert(exec_br_call_ind(&t, 0x210000c045ULL) == 2);
+    assert(t.ip == 0x2000);
+    assert(cpu_read_br(&t, 1) == 0x1010);
+    assert(cpu_read_gr(&t, 32) == 77);
+    assert(t.bof == 6);
+    assert(t.cfm_sof == 4);
+    assert(t.cfm_sol == 0);
+    assert((cpu_read_ar(&t, 64) & 0x3FFF) == 778);
+    cpu_write_ar(&t, 66, 0);
+    assert(exec_br_ret(&t, 0x108002105ULL) == 2);
+    assert(t.ip == 0x1010);
+    assert(t.bof == 0);
+    assert(t.cfm_sof == 10);
+    assert(t.cfm_sol == 6);
+    assert(cpu_read_gr(&t, 38) == 77);
+    assert(cpu_read_ar(&t, 66) == 5);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 1);
+    cpu_write_ar(&t, 64, 3ULL << 62);
+    assert(exec_br_ret(&t, 0x108002105ULL) == 2);
+    assert(((t.psr >> 32) & 3) == 3);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_pr(&t, 5, 1);
+    cpu_write_br(&t, 6, 0x2008);
+    assert(exec_br_cond_ind(&t, 0x10000c005ULL) == 2);
+    assert(t.ip == 0x2000);
+    assert(exec_br_ia(&t, 0x10000c040ULL) == 3);
+    assert(exec_brp(&t, 0xe800004080ULL) == 0);
+    assert(exec_nop_b(&t, 0x4000000000ULL) == 0);
+    assert(exec_hint_b(&t, 0) == 0);
+    assert(is_hint_b((2ULL << 37) | (1ULL << 27)) == 1);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    assert(exec_break_b(&t, 0x145ULL) == 0);
+    cpu_write_pr(&t, 5, 1);
+    assert(exec_break_b(&t, 0x145ULL) == 1);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    t.cfm_sor = 1;
+    t.cfm_sof = 8;
+    cpu_write_gr(&t, 32, 11);
+    cpu_write_gr(&t, 39, 22);
+    cpu_rotate_regs(&t);
+    assert(cpu_read_gr(&t, 33) == 11);
+    assert(cpu_read_gr(&t, 32) == 22);
+    assert(t.cfm_rrb_gr == 7);
+    assert(t.cfm_rrb_fr == 95);
+    assert(t.cfm_rrb_pr == 47);
+    assert(cpu_rename_gr(&t, 5) == 5);
+    assert(cpu_rename_gr(&t, 32) == 39);
+    assert(cpu_rename_gr(&t, 40) == 40);
+    assert(cpu_rename_pr(&t, 5) == 5);
+    assert(cpu_rename_pr(&t, 16) == 63);
+    assert(exec_clrrrb_pr(&t, 0x28000000ULL) == 0);
+    assert(t.cfm_rrb_pr == 0);
+    assert(t.cfm_rrb_gr == 7);
+    assert(exec_clrrrb(&t, 0x20000000ULL) == 0);
+    assert(t.cfm_rrb_gr == 0);
+    assert(t.cfm_rrb_fr == 0);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    t.cfm_sof = 5;
+    assert(exec_cover(&t, 0x10000000ULL) == 0);
+    assert(t.bof == 5);
+    assert(t.cfm_sof == 0);
+    assert(t.cr[23] == ((1ULL << 63) | 5));
+    t.cr[19] = 0x1238;
+    t.cr[16] = 0;
+    assert(exec_rfi(&t, 0x40000000ULL) == 2);
+    assert(t.ip == 0x1230);
+    assert(t.bof == 0);
+    assert(t.cfm_sof == 5);
+    t.cr[16] = 1ULL << 34;
+    assert(exec_rfi(&t, 0x40000000ULL) == 3);
+    t.cr[16] = 0;
+    t.psr = 3ULL << 32;
+    assert(exec_rfi(&t, 0x40000000ULL) == 3);
+    assert(exec_bsw0(&t, 0x60000000ULL) == 3);
+    assert(exec_bsw1(&t, 0x68000000ULL) == 3);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    t.cfm_sof = 5;
+    t.psr = 1ULL << 13;
+    assert(exec_cover(&t, 0x10000000ULL) == 0);
+    assert(t.cr[23] == 0);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    cpu_write_gr(&t, 16, 1);
+    cpu_write_nat(&t, 16, 1);
+    assert(exec_bsw1(&t, 0x68000000ULL) == 0);
+    assert(cpu_read_gr(&t, 16) == 0);
+    assert(cpu_read_nat(&t, 16) == 0);
+    cpu_write_gr(&t, 16, 2);
+    assert(exec_bsw0(&t, 0x60000000ULL) == 0);
+    assert(cpu_read_gr(&t, 16) == 1);
+    assert(cpu_read_nat(&t, 16) == 1);
+    assert(exec_bsw1(&t, 0x68000000ULL) == 0);
+    assert(cpu_read_gr(&t, 16) == 2);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    t.psr = 3ULL << 32;
+    cpu_write_ar(&t, 64, 3ULL << 62);
+    assert(exec_epc(&t, 0x80000000ULL) == 0);
+    assert(t.psr == 0);
+    t.psr = 3ULL << 32;
+    cpu_write_ar(&t, 64, 0);
+    assert(exec_epc(&t, 0x80000000ULL) == 3);
+    assert(exec_vmsw0(&t, 0xc0000000ULL) == 3);
+    assert(exec_vmsw1(&t, 0xc8000000ULL) == 3);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    alat_write(&t, 4, 16, 8);
+    assert(alat_find(&t, 4, 16, 8) >= 0);
+    alat_rem_overlap_if_overwriting(&t, 20, 4);
+    assert(alat_find(&t, 4, 16, 8) < 0);
+    alat_write(&t, 4, 16, 8);
+    alat_remove_reg(&t, 4);
+    assert(alat_find_reg(&t, 4) < 0);
+    assert(is_movl(0xdcdaede140ULL) == 1);
+    assert(is_brl_cond(0x18000004005ULL) == 1);
+    assert(is_brl_call(0x1a000004045ULL) == 1);
+    assert(is_break_x(0x145ULL) == 1);
+    assert(is_nop_x(0x80001c0ULL) == 1);
+    assert(is_hint_x(0xc0001c0ULL) == 1);
+    const uint8_t tbytes[16] = { 5,0,0,0,1,128,137,103,69,35,1,160,240,118,109,110 };
+    bit_bundle tb = bundle_from_bytes(tbytes);
+    assert(bundle_template(tb) == 5);
+    assert(bundle_stops(tb, 2) == 1);
+    assert(bundle_slot1(tb) == 0x48d159e26ULL);
+    assert(bundle_slot2(tb) == 0xdcdaede140ULL);
+    assert(bundle_slot0(tb) == (1ULL << 27));
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    assert(exec_movl(&t, 0x48d159e26ULL, 0xdcdaede140ULL) == 0);
+    assert(cpu_read_gr(&t, 5) == 0x8123456789abcdefULL);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    assert(exec_brl_cond(&t, 0x0ULL, 0x18000004005ULL) == 0);
+    assert(t.ip == 0x1000);
+    cpu_write_pr(&t, 5, 1);
+    assert(exec_brl_cond(&t, 0x0ULL, 0x18000004005ULL) == 2);
+    assert(t.ip == 0x1020);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    assert(exec_brl_call(&t, 0x0ULL, 0x1a000004045ULL) == 0);
+    assert(t.ip == 0x1000);
+    cpu_write_pr(&t, 5, 1);
+    assert(exec_brl_call(&t, 0x0ULL, 0x1a000004045ULL) == 2);
+    assert(t.ip == 0x1020);
+    assert(cpu_read_br(&t, 1) == 0x1010);
+
+    cpu_init(&t);
+    t.ip = 0x1000;
+    assert(exec_break_x(&t, 0x145ULL) == 0);
+    cpu_write_pr(&t, 5, 1);
+    assert(exec_break_x(&t, 0x145ULL) == 1);
+    assert(exec_nop_x(&t, 0x80001c0ULL) == 0);
+    assert(exec_hint_x(&t, 0xc0001c0ULL) == 0);
+
     printf("all tests passed !\n");
     return 0;
 }

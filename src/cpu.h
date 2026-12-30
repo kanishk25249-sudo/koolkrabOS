@@ -12,8 +12,9 @@ typedef struct {
 } alat_entry;
 
 typedef struct {
-    uint64_t gr[128];
-    uint64_t nat[2];
+    uint64_t gr[8192];
+    uint64_t nat[128];
+    uint64_t bof;
     uint64_t pr;
     uint64_t ip;
     uint64_t br[8];
@@ -29,6 +30,8 @@ typedef struct {
     uint64_t cfm_rrb_fr;
     uint64_t cfm_rrb_pr;
     uint64_t psr;
+    uint64_t bank_gr[16];
+    uint64_t bank_nat;
 } cpu_regs_state;
 
 void cpu_init(cpu_regs_state *c);
@@ -48,5 +51,11 @@ int alat_find(cpu_regs_state *c, int reg, uint64_t addr, int size);
 void alat_remove_reg(cpu_regs_state *c, int reg);
 int alat_find_reg(cpu_regs_state *c, int reg);
 int cpu_ar_m_kind(int a);
+int cpu_rename_gr(const cpu_regs_state *c, int r);
+int cpu_rename_pr(const cpu_regs_state *c, int p);
+void cpu_rotate_regs(cpu_regs_state *c);
+int cpu_call_frame(cpu_regs_state *c);
+void cpu_ret_frame(cpu_regs_state *c);
+void cpu_switch_bank(cpu_regs_state *c, uint64_t bn);
 
 #endif
