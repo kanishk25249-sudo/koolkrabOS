@@ -5,6 +5,7 @@
 #include <assert.h>
 #include "../src/cpu.h"
 #include "../src/exec.h"
+#include "../src/run.h"
 
 int main() {
     cpu_regs_state c;
@@ -3349,6 +3350,41 @@ int main() {
     assert(exec_break_x(&t, 0x145ULL) == 1);
     assert(exec_nop_x(&t, 0x80001c0ULL) == 0);
     assert(exec_hint_x(&t, 0xc0001c0ULL) == 0);
+
+    cpu_regs_state rc1;
+    uint8_t rdata[64] = {0};
+    koolkrab_mem rm = { rdata, 64 };
+    bit_bundle rb;
+    cpu_init(&rc1);
+    rc1.mem = &rm;
+    rc1.ip = 48;
+    assert(cpu_fetch(&rc1, &rb) == 0);
+    rc1.ip = 49;
+    assert(cpu_fetch(&rc1, &rb) == -1);
+    rm.box = 8;
+    rc1.ip = 0;
+    assert(cpu_fetch(&rc1, &rb) == -1);
+
+    rm.box = 64;
+    rc1.ip = 0;
+    for (int k = 0; k < 64; k += 16) {
+        rdata[k + 4] = 0x01;
+        rdata[k + 9] = 0x02;
+        rdata[k + 14] = 0x04;
+    }
+    assert(cpu_run_but_once(&rc1) == 0);
+    assert(rc1.ip == 16);
+    rdata[16] = 0x06;
+    assert(cpu_run_but_once(&rc1) == -1);
+    assert(rc1.ip == 16);
+
+    rdata[16] = 0;
+    rc1.ip = 0;
+    assert(cpu_run(&rc1, 3) == 0);
+    assert(rc1.ip == 48);
+    rc1.ip = 0;
+    assert(cpu_run(&rc1, 10) == -1);
+    assert(rc1.ip == 64);
 
     printf("all tests passed !\n");
     return 0;
